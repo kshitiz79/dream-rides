@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     const bikeId = searchParams.get("bikeId");
     const search = searchParams.get("search");
 
-    let list = getInquiries();
+    let list = await getInquiries();
 
     if (status && status !== "all") {
       list = list.filter((i) => i.status.toLowerCase() === status.toLowerCase());
@@ -128,7 +128,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const inquiry = createInquiry({
+    const inquiry = await createInquiry({
       customerName,
       phoneNumber: cleanedPhone.startsWith("+91") ? cleanedPhone : `+91${cleanedPhone.replace(/^0+/, "")}`,
       email,

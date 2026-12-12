@@ -8,7 +8,7 @@ export async function GET(
 ) {
   try {
     const { id } = await context.params;
-    const bike = getBikeById(id);
+    const bike = await getBikeById(id);
     if (!bike) {
       return NextResponse.json({ success: false, error: "Motorcycle not found" }, { status: 404 });
     }
@@ -31,7 +31,7 @@ export async function PUT(
 
     const { id } = await context.params;
     const updates = await request.json();
-    const updated = updateBike(id, updates);
+    const updated = await updateBike(id, updates);
 
     if (!updated) {
       return NextResponse.json({ success: false, error: "Motorcycle not found" }, { status: 404 });
@@ -55,7 +55,7 @@ export async function DELETE(
     }
 
     const { id } = await context.params;
-    const success = deleteBike(id);
+    const success = await deleteBike(id);
     if (!success) {
       return NextResponse.json({ success: false, error: "Motorcycle not found" }, { status: 404 });
     }

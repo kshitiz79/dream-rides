@@ -791,7 +791,7 @@ export default function AdminDashboardClient({
                   <select
                     value={bikeFormData.category}
                     onChange={(e) =>
-                      setBikeFormData({ ...bikeFormData, category: e.target.value as any })
+                      setBikeFormData({ ...bikeFormData, category: e.target.value as BikeCategory })
                     }
                     className="w-full px-3 py-2.5 bg-black border border-white/15 rounded-xl text-xs text-white"
                   >

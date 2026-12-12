@@ -163,7 +163,7 @@ export default function InventorySection({
             <div className="md:col-span-2">
               <select
                 value={priceSort}
-                onChange={(e) => setPriceSort(e.target.value as any)}
+                onChange={(e) => setPriceSort(e.target.value as "none" | "asc" | "desc")}
                 className="w-full px-3.5 py-3 bg-black/60 border border-white/15 rounded-2xl text-xs uppercase tracking-wider text-neutral-200 focus:outline-none focus:border-white/40"
               >
                 <option value="none">Sort by Price</option>

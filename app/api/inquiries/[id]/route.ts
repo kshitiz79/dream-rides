@@ -14,7 +14,7 @@ export async function PATCH(
 
     const { id } = await context.params;
     const body = await request.json();
-    const updated = updateInquiry(id, {
+    const updated = await updateInquiry(id, {
       status: body.status,
       notes: body.notes,
     });
@@ -41,7 +41,7 @@ export async function DELETE(
     }
 
     const { id } = await context.params;
-    const success = deleteInquiry(id);
+    const success = await deleteInquiry(id);
     if (!success) {
       return NextResponse.json({ success: false, error: "Inquiry not found" }, { status: 404 });
     }

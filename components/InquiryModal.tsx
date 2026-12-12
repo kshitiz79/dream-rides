@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { X, CheckCircle2, MessageSquare, AlertCircle, Loader2, Calendar, MapPin, User, Phone, Mail, Clock } from "lucide-react";
 import { Motorcycle } from "@/lib/types";
 import { getBikeInquiryWhatsAppUrl } from "@/lib/whatsapp";
@@ -18,12 +18,30 @@ export default function InquiryModal({
   selectedBike,
   bikes,
 }: InquiryModalProps) {
+  if (!isOpen) return null;
+
+  return (
+    <InquiryModalContent
+      key={selectedBike?.id ?? "general"}
+      onClose={onClose}
+      selectedBike={selectedBike}
+      bikes={bikes}
+    />
+  );
+}
+
+function InquiryModalContent({
+  onClose,
+  selectedBike,
+  bikes,
+}: Omit<InquiryModalProps, "isOpen">) {
+  const defaultBike = selectedBike ?? bikes[0] ?? null;
   const [formData, setFormData] = useState({
     customerName: "",
     phoneNumber: "",
     email: "",
-    bikeId: selectedBike?.id || "",
-    bikeName: selectedBike?.name || "",
+    bikeId: defaultBike?.id || "",
+    bikeName: defaultBike?.name || "",
     rentalStartDate: "",
     rentalEndDate: "",
     pickupLocation: "South Mumbai Luxury Hub",
@@ -38,27 +56,6 @@ export default function InquiryModal({
     referenceId: string;
     message: string;
   } | null>(null);
-
-  // Sync state when selectedBike changes or modal opens
-  useEffect(() => {
-    if (selectedBike) {
-      setFormData((prev) => ({
-        ...prev,
-        bikeId: selectedBike.id,
-        bikeName: selectedBike.name,
-      }));
-    } else if (bikes.length > 0 && !formData.bikeId) {
-      setFormData((prev) => ({
-        ...prev,
-        bikeId: bikes[0].id,
-        bikeName: bikes[0].name,
-      }));
-    }
-    setError(null);
-    setSuccessData(null);
-  }, [selectedBike, bikes, isOpen]);
-
-  if (!isOpen) return null;
 
   const handleBikeChange = (id: string) => {
     const found = bikes.find((b) => b.id === id);
@@ -98,8 +95,8 @@ export default function InquiryModal({
         referenceId: json.data.referenceId,
         message: json.message,
       });
-    } catch (err: any) {
-      setError(err.message || "An unexpected error occurred. Please try again.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "An unexpected error occurred. Please try again.");
     } finally {
       setLoading(false);
     }

@@ -10,7 +10,7 @@ export async function GET(request: Request) {
     const search = searchParams.get("search");
     const available = searchParams.get("available");
 
-    let bikes = getBikes();
+    let bikes = await getBikes();
 
     if (category && category !== "all") {
       bikes = bikes.filter((b) => b.category.toLowerCase() === category.toLowerCase());
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: "Missing required fields" }, { status: 400 });
     }
 
-    const created = addBike({
+    const created = await addBike({
       name: body.name,
       brand: body.brand,
       modelYear: Number(body.modelYear) || new Date().getFullYear(),

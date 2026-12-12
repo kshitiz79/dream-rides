@@ -49,9 +49,9 @@ export default function ContactSection() {
 
       setStatus("success");
       setFormData({ name: "", phone: "", email: "", message: "" });
-    } catch (err: any) {
+    } catch (err: unknown) {
       setStatus("error");
-      setErrorMsg(err.message || "Failed to submit");
+      setErrorMsg(err instanceof Error ? err.message : "Failed to submit");
     }
   };
 

@@ -415,78 +415,113 @@ const INITIAL_INQUIRIES: Inquiry[] = [
   },
 ];
 
-export function getBikes(): Motorcycle[] {
-  ensureDirectoryExists();
-  if (!fs.existsSync(BIKES_FILE)) {
-    fs.writeFileSync(BIKES_FILE, JSON.stringify(INITIAL_BIKES, null, 2), "utf-8");
-    return INITIAL_BIKES;
+async function readCollection<T>(blobKey: string, filePath: string, fallback: T[]): Promise<T[]> {
+  const store = getBlobsStore();
+  if (store) {
+    try {
+      const existing = (await store.get(blobKey, { type: "json" })) as T[] | null;
+      if (Array.isArray(existing)) {
+        return existing;
+      }
+
+      let seed = fallback;
+      if (fs.existsSync(filePath)) {
+        try {
+          const raw = fs.readFileSync(filePath, "utf-8");
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            seed = parsed;
+          }
+        } catch {
+          seed = fallback;
+        }
+      }
+
+      await store.setJSON(blobKey, seed);
+      return seed;
+    } catch (e) {
+      console.error(`Error reading blob "${blobKey}":`, e);
+    }
   }
+
+  if (!fs.existsSync(filePath)) {
+    try {
+      ensureDirectoryExists();
+      fs.writeFileSync(filePath, JSON.stringify(fallback, null, 2), "utf-8");
+    } catch {
+      // Read-only filesystem during build or serverless execution without Blobs
+    }
+    return fallback;
+  }
+
   try {
-    const raw = fs.readFileSync(BIKES_FILE, "utf-8");
-    return JSON.parse(raw);
+    const raw = fs.readFileSync(filePath, "utf-8");
+    return JSON.parse(raw) as T[];
   } catch (e) {
-    console.error("Error reading bikes.json:", e);
-    return INITIAL_BIKES;
+    console.error(`Error reading ${path.basename(filePath)}:`, e);
+    return fallback;
   }
 }
 
-export function saveBikes(bikes: Motorcycle[]): void {
+async function writeCollection<T>(blobKey: string, filePath: string, data: T[]): Promise<void> {
+  const store = getBlobsStore();
+  if (store) {
+    await store.setJSON(blobKey, data);
+    return;
+  }
+
   ensureDirectoryExists();
-  fs.writeFileSync(BIKES_FILE, JSON.stringify(bikes, null, 2), "utf-8");
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8");
 }
 
-export function getBikeById(id: string): Motorcycle | undefined {
-  const bikes = getBikes();
+export async function getBikes(): Promise<Motorcycle[]> {
+  return readCollection<Motorcycle>(BIKES_BLOB_KEY, BIKES_FILE, INITIAL_BIKES);
+}
+
+export async function saveBikes(bikes: Motorcycle[]): Promise<void> {
+  await writeCollection<Motorcycle>(BIKES_BLOB_KEY, BIKES_FILE, bikes);
+}
+
+export async function getBikeById(id: string): Promise<Motorcycle | undefined> {
+  const bikes = await getBikes();
   return bikes.find((b) => b.id === id);
 }
 
-export function addBike(bikeData: Omit<Motorcycle, "id">): Motorcycle {
-  const bikes = getBikes();
+export async function addBike(bikeData: Omit<Motorcycle, "id">): Promise<Motorcycle> {
+  const bikes = await getBikes();
   const id = `dr-${bikeData.brand.toLowerCase().replace(/[^a-z0-9]/g, "")}-${Date.now().toString(36)}`;
   const newBike: Motorcycle = { ...bikeData, id };
   bikes.unshift(newBike);
-  saveBikes(bikes);
+  await saveBikes(bikes);
   return newBike;
 }
 
-export function updateBike(id: string, updates: Partial<Motorcycle>): Motorcycle | null {
-  const bikes = getBikes();
+export async function updateBike(id: string, updates: Partial<Motorcycle>): Promise<Motorcycle | null> {
+  const bikes = await getBikes();
   const index = bikes.findIndex((b) => b.id === id);
   if (index === -1) return null;
   bikes[index] = { ...bikes[index], ...updates };
-  saveBikes(bikes);
+  await saveBikes(bikes);
   return bikes[index];
 }
 
-export function deleteBike(id: string): boolean {
-  const bikes = getBikes();
+export async function deleteBike(id: string): Promise<boolean> {
+  const bikes = await getBikes();
   const filtered = bikes.filter((b) => b.id !== id);
   if (filtered.length === bikes.length) return false;
-  saveBikes(filtered);
+  await saveBikes(filtered);
   return true;
 }
 
-export function getInquiries(): Inquiry[] {
-  ensureDirectoryExists();
-  if (!fs.existsSync(INQUIRIES_FILE)) {
-    fs.writeFileSync(INQUIRIES_FILE, JSON.stringify(INITIAL_INQUIRIES, null, 2), "utf-8");
-    return INITIAL_INQUIRIES;
-  }
-  try {
-    const raw = fs.readFileSync(INQUIRIES_FILE, "utf-8");
-    return JSON.parse(raw);
-  } catch (e) {
-    console.error("Error reading inquiries.json:", e);
-    return INITIAL_INQUIRIES;
-  }
+export async function getInquiries(): Promise<Inquiry[]> {
+  return readCollection<Inquiry>(INQUIRIES_BLOB_KEY, INQUIRIES_FILE, INITIAL_INQUIRIES);
 }
 
-export function saveInquiries(inquiries: Inquiry[]): void {
-  ensureDirectoryExists();
-  fs.writeFileSync(INQUIRIES_FILE, JSON.stringify(inquiries, null, 2), "utf-8");
+export async function saveInquiries(inquiries: Inquiry[]): Promise<void> {
+  await writeCollection<Inquiry>(INQUIRIES_BLOB_KEY, INQUIRIES_FILE, inquiries);
 }
 
-export function createInquiry(data: {
+export async function createInquiry(data: {
   customerName: string;
   phoneNumber: string;
   email: string;
@@ -498,8 +533,8 @@ export function createInquiry(data: {
   pickupTime?: string;
   drivingExperience?: string;
   message?: string;
-}): Inquiry {
-  const inquiries = getInquiries();
+}): Promise<Inquiry> {
+  const inquiries = await getInquiries();
   const now = new Date().toISOString();
   const randomSuffix = Math.floor(1000 + Math.random() * 9000);
   const referenceId = `DR-${new Date().getFullYear()}-${randomSuffix}`;
@@ -524,15 +559,15 @@ export function createInquiry(data: {
   };
 
   inquiries.unshift(newInquiry);
-  saveInquiries(inquiries);
+  await saveInquiries(inquiries);
   return newInquiry;
 }
 
-export function updateInquiry(
+export async function updateInquiry(
   id: string,
   updates: Partial<Pick<Inquiry, "status" | "notes">>
-): Inquiry | null {
-  const inquiries = getInquiries();
+): Promise<Inquiry | null> {
+  const inquiries = await getInquiries();
   const index = inquiries.findIndex((i) => i.id === id);
   if (index === -1) return null;
   inquiries[index] = {
@@ -540,15 +575,15 @@ export function updateInquiry(
     ...updates,
     updatedAt: new Date().toISOString(),
   };
-  saveInquiries(inquiries);
+  await saveInquiries(inquiries);
   return inquiries[index];
 }
 
-export function deleteInquiry(id: string): boolean {
-  const inquiries = getInquiries();
+export async function deleteInquiry(id: string): Promise<boolean> {
+  const inquiries = await getInquiries();
   const filtered = inquiries.filter((i) => i.id !== id);
   if (filtered.length === inquiries.length) return false;
-  saveInquiries(filtered);
+  await saveInquiries(filtered);
   return true;
 }
 
