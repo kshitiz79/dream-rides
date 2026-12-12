@@ -1,10 +1,25 @@
 import fs from "fs";
 import path from "path";
+import { getStore } from "@netlify/blobs";
 import { Motorcycle, Inquiry } from "./types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const BIKES_FILE = path.join(DATA_DIR, "bikes.json");
 const INQUIRIES_FILE = path.join(DATA_DIR, "inquiries.json");
+const BLOB_STORE_NAME = "dreamride-data";
+const BIKES_BLOB_KEY = "bikes";
+const INQUIRIES_BLOB_KEY = "inquiries";
+
+function getBlobsStore() {
+  if (!process.env.NETLIFY_BLOBS_CONTEXT && !process.env.NETLIFY) {
+    return null;
+  }
+  try {
+    return getStore(BLOB_STORE_NAME, { consistency: "strong" });
+  } catch {
+    return null;
+  }
+}
 
 function ensureDirectoryExists() {
   if (!fs.existsSync(DATA_DIR)) {
