@@ -1,0 +1,40 @@
+[
+  {
+    "id": "inq-1730739001",
+    "referenceId": "DR-2026-8941",
+    "customerName": "Vikramaditya Rathore",
+    "phoneNumber": "+919820112233",
+    "email": "vikram.rathore@example.com",
+    "bikeId": "dr-bmw-r1250gs",
+    "bikeName": "BMW R 1250 GS Adventure",
+    "rentalStartDate": "2026-11-15",
+    "rentalEndDate": "2026-11-20",
+    "pickupLocation": "South Mumbai Luxury Hub",
+    "pickupTime": "10:00 AM",
+    "drivingExperience": "Over 5 years riding liter-class bikes",
+    "message": "Planning a coastal ride to Goa with panniers. Need riding jackets and intercom.",
+    "status": "Contacted",
+    "notes": "Spoke to client on WhatsApp. Provided document verification requirements. Awaiting payment of deposit.",
+    "createdAt": "2026-11-04T12:00:00.000Z",
+    "updatedAt": "2026-11-04T13:30:00.000Z"
+  },
+  {
+    "id": "inq-1730739002",
+    "referenceId": "DR-2026-9042",
+    "customerName": "Amanpreet Singh",
+    "phoneNumber": "+919811223344",
+    "email": "aman.singh@example.com",
+    "bikeId": "dr-harley-fatboy",
+    "bikeName": "Harley-Davidson Fat Boy 114",
+    "rentalStartDate": "2026-11-12",
+    "rentalEndDate": "2026-11-14",
+    "pickupLocation": "Bandra West Showroom",
+    "pickupTime": "11:30 AM",
+    "drivingExperience": "Experienced cruiser rider",
+    "message": "Weekend wedding entry ride. Please confirm availability.",
+    "status": "New",
+    "notes": "",
+    "createdAt": "2026-11-04T16:15:00.000Z",
+    "updatedAt": "2026-11-04T16:15:00.000Z"
+  }
+]
